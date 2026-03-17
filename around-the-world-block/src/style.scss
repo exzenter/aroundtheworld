@@ -1,0 +1,154 @@
+/**
+ * Around the World Block — styles.
+ *
+ * 3-D architecture:
+ *   .around-the-world-block          → outer wrapper, sets perspective (= body in original)
+ *   .atw-scene                       → inner wrapper, preserve-3d (= body+h1 in original)
+ *     .atw-disc                      → the glass circle, translateZ(0), backdrop-filter
+ *     .atw-heading                   → spinning text, preserve-3d + animation
+ *       span                         → each letter, rotateY + translateZ
+ *
+ * Key insight: perspective must be on a PARENT that does NOT also have
+ * transform-style: preserve-3d on the same element, otherwise
+ * backdrop-filter on children is broken in Chrome/WebKit.
+ */
+
+/* Iosevka font-face — inline so it works in both WP frontend and editor iframe */
+@font-face {
+  font-family: "Iosevka";
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/files/iosevka-latin-200-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Iosevka";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/files/iosevka-latin-400-normal.woff2")
+    format("woff2");
+}
+
+.around-the-world-block {
+  --radius: 25vmin;
+  --radius-text: calc(var(--radius) + 7vmin);
+  --blur: 8px;
+  --spinDuration: 25s;
+  --speedYMod: -3;
+  --speedXMod: 1;
+  --speedZMod: 0;
+  --perspective: 1000px;
+  --c-black: #202126;
+  --c-white: #fff;
+  --s-line: 1px;
+  --c-line: var(--c-black);
+  --c-bg: var(--c-white);
+  --c-onBg: var(--c-black);
+  /* --c-disc: opaque version of --c-white, used for the glass disc
+     and pixelate effect so they stay solid regardless of canvas bg alpha */
+  --c-disc: var(--c-white-opaque, var(--c-white));
+
+  font-family: var(--atw-font-family, "Iosevka", ui-monospace, "Cascadia Code", "Source Code Pro",
+    Menlo, Consolas, monospace);
+  background: var(--c-bg);
+  color: var(--c-onBg);
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* This element is the perspective origin — like <body> in the original.
+     It must NOT have transform-style: preserve-3d itself. */
+  perspective: var(--perspective);
+
+  /* Skip rendering when off-screen — big CPU/GPU win on long pages */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100dvh;
+}
+
+/* Inner scene — carries preserve-3d so children share one 3D space */
+.atw-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+
+/* The glass disc */
+.atw-disc {
+  position: relative;
+  width: calc(2 * var(--radius));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: var(--s-line) solid var(--c-line);
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+
+  /* translateZ(0) places this flat disc at Z=0 in the 3D scene.
+     The spinning letters orbit at --radius-text (larger), so they
+     pass in front of and behind this disc. backdrop-filter then
+     blurs whatever is visually behind the disc. */
+  transform: translateZ(0);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  background: radial-gradient(
+    var(--c-disc) 20%,
+    rgb(from var(--c-disc) r g b / 0)
+  );
+
+  /* Hover: remove blur, show dot-grid pixelate effect */
+  &:hover {
+    backdrop-filter: unset;
+    -webkit-backdrop-filter: unset;
+    background-color: transparent;
+    background-image: radial-gradient(
+      circle at 50% 50%,
+      transparent 0% 35%,
+      var(--c-disc) 35% 100%
+    );
+    background-repeat: repeat;
+    background-size: 3px 3px;
+  }
+}
+
+/* The spinning text ring */
+.atw-heading {
+  margin: 0;
+  padding: 0;
+  font-weight: var(--atw-font-weight, 200);
+  font-size: calc(var(--radius) * 1.1);
+  pointer-events: none;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: atw-spin3d var(--spinDuration) linear infinite;
+
+  /* Promote to own compositor layer — avoids main-thread repaints */
+  will-change: transform;
+
+  span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate3d(-50%, -50%, 0) rotateY(calc(var(--i) * 360deg))
+      translateZ(var(--radius-text));
+    backface-visibility: visible;
+  }
+}
+
+@keyframes atw-spin3d {
+  0% {
+    transform: rotateX(0deg) rotateZ(0deg) rotateY(0deg);
+  }
+  100% {
+    transform: rotateX(calc(360deg * var(--speedXMod)))
+      rotateZ(calc(360deg * var(--speedZMod)))
+      rotateY(calc(360deg * var(--speedYMod)));
+  }
+}

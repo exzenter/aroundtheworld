@@ -1,0 +1,112 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "create-block/around-the-world-block",
+  "version": "1.0.0",
+  "title": "Around the World",
+  "category": "media",
+  "icon": "rotate",
+  "description": "A 3D spinning text animation with customizable radius, speed, blur, perspective and colors.",
+  "keywords": ["3d", "animation", "text", "spin", "rotate"],
+  "textdomain": "around-the-world-block",
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js",
+  "usesContext": ["postId", "postType"],
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"],
+    "spacing": {
+      "margin": true,
+      "padding": true,
+      "blockGap": true
+    },
+    "color": {
+      "background": false,
+      "text": false,
+      "gradients": false
+    },
+    "interactivity": true,
+    "__experimentalBorder": {
+      "radius": false,
+      "width": false,
+      "color": false,
+      "style": false
+    }
+  },
+  "attributes": {
+    "text": {
+      "type": "string",
+      "default": "Around the World"
+    },
+    "radius": {
+      "type": "number",
+      "default": 25
+    },
+    "spinDuration": {
+      "type": "number",
+      "default": 25
+    },
+    "speedYMod": {
+      "type": "number",
+      "default": -3
+    },
+    "speedXMod": {
+      "type": "number",
+      "default": 1
+    },
+    "speedZMod": {
+      "type": "number",
+      "default": 0
+    },
+    "perspective": {
+      "type": "number",
+      "default": 1000
+    },
+    "blur": {
+      "type": "number",
+      "default": 8
+    },
+    "colorBlack": {
+      "type": "string",
+      "default": "#202126"
+    },
+    "colorWhite": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "minHeight": {
+      "type": "number",
+      "default": 100
+    },
+    "canvasWidth": {
+      "type": "string",
+      "default": "100%"
+    },
+    "canvasHeight": {
+      "type": "string",
+      "default": "auto"
+    },
+    "canvasAspectRatio": {
+      "type": "string",
+      "default": "auto"
+    },
+    "fontFamily": {
+      "type": "string",
+      "default": "Iosevka"
+    },
+    "fontWeight": {
+      "type": "number",
+      "default": 200
+    }
+  },
+  "example": {
+    "attributes": {
+      "text": "Around the World",
+      "radius": 25,
+      "spinDuration": 25
+    }
+  }
+}

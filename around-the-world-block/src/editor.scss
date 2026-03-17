@@ -1,0 +1,27 @@
+/**
+ * Editor-only overrides.
+ * Gutenberg wraps blocks in divs that can clip 3D content.
+ */
+
+/* Prevent editor wrappers from clipping the 3D scene */
+.block-editor-block-list__layout .wp-block:has(.around-the-world-block) {
+  overflow: visible !important;
+}
+
+.around-the-world-block {
+  /* Ensure perspective is not overridden by editor styles */
+  perspective: var(--perspective) !important;
+
+  .atw-scene {
+    transform-style: preserve-3d !important;
+  }
+
+  .atw-heading {
+    transform-style: preserve-3d !important;
+  }
+
+  .atw-disc {
+    /* Ensure flat — no preserve-3d inheritance */
+    transform-style: flat !important;
+  }
+}
